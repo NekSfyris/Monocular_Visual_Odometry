@@ -1,20 +1,11 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# # Visual Odometry for Localization in Autonomous Driving
-# 
-# Welcome to the assignment for Module 2: Visual Features - Detection, Description and Matching. In this assignment, you will practice using the material you have learned to estimate an autonomous vehicle trajectory by images taken with a monocular camera set up on the vehicle.
-# 
-# 
-# **In this assignment, you will:**
+# **Visual Features - Detection, Description and Matching:**
 # - Extract  features from the photographs  taken with a camera setup on the vehicle.
 # - Use the extracted features to find matches between the features in different photographs.
 # - Use the found matches to estimate the camera motion between subsequent photographs. 
 # - Use the estimated camera motion to build the vehicle trajectory.
-# 
-# For most exercises, you are provided with a suggested outline. You are encouraged to diverge from the outline if you think there is a better, more efficient way to solve a problem.
-# 
-# You are only allowed to use the packages loaded bellow and the custom functions explained in the notebook. Run the cell bellow to import the required packages:
 
 # In[1]:
 
@@ -32,8 +23,7 @@ np.random.seed(1)
 np.set_printoptions(threshold=np.nan)
 
 
-# ## 0 - Loading and Visualizing the Data
-# We provide you with a convenient dataset handler class to read and iterate through samples taken from the CARLA simulator. Run the following code to create a dataset handler object. 
+# Loading and Visualizing the Data
 
 # In[2]:
 
@@ -41,10 +31,7 @@ np.set_printoptions(threshold=np.nan)
 dataset_handler = DatasetHandler()
 
 
-# The dataset handler contains 52 data frames. Each frame contains an RGB image and a depth map taken with a setup on the vehicle and a grayscale version of the RGB image which will be used for computation. Furthermore, camera calibration matrix K is also provided in the dataset handler.
-# 
-# Upon creation of the dataset handler object, all the frames will be automatically read and loaded. The frame content can be accessed by using `images`, `images_rgb`, `depth_maps` attributes of the dataset handler object along with the index of the requested frame. See how to access the images (grayscale), rgb images (3-channel color), depth maps and camera calibration matrix in the example below.
-# 
+# The dataset handler contains 52 data frames. Each frame contains an RGB image and a depth map taken with a setup on the vehicle and a grayscale version of the RGB image which will be used for computation. Camera calibration matrix K is also in the dataset handler. 
 # **Note (Depth Maps)**: Maximum depth distance is 1000. This value of depth shows that the selected pixel is at least 1000m (1km) far from the camera, however the exact distance of this pixel from the camera is unknown. Having this kind of points in further trajectory estimation might affect the trajectory precision.
 
 # In[3]:
@@ -113,18 +100,6 @@ plt.imshow(image, cmap='gray')
 # ## 1 - Feature Extraction
 # 
 # ### 1.1 - Extracting Features from an Image
-# 
-# **Task**: Implement feature extraction from a single image. You can use any feature descriptor of your choice covered in the lectures, ORB for example. 
-# 
-# 
-# Note 1: Make sure you understand the structure of the keypoint descriptor object, this will be very useful for your further tasks. You might find [OpenCV: Keypoint Class Description](https://docs.opencv.org/3.4.3/d2/d29/classcv_1_1KeyPoint.html) handy.
-# 
-# Note 2: Make sure you understand the image coordinate system, namely the origin location and axis directions.
-# 
-# Note 3: We provide you with a function to visualise the features detected. Run the last 2 cells in section 1.1 to view.
-# 
-# ***Optional***: Try to extract features with different descriptors such as SIFT, ORB, SURF and BRIEF. You can also try using detectors such as Harris corners or FAST and pairing them with a descriptor. Lastly, try changing parameters of the algorithms. Do you see the difference in various approaches?
-# You might find this link useful:  [OpenCV:Feature Detection and Description](https://docs.opencv.org/3.4.3/db/d27/tutorial_py_table_of_contents_feature2d.html). 
 
 # In[10]:
 
@@ -140,7 +115,6 @@ def extract_features(image):
     kp -- list of the extracted keypoints (features) in an image
     des -- list of the keypoint descriptors in an image
     """
-    ### START CODE HERE ### 
 
     """
     # Initiate ORB detector
@@ -168,9 +142,7 @@ def extract_features(image):
     kp, des = brief.compute(image, kp)
     print("BRIEF descriptor size= ", brief.descriptorSize() )
     """
-    
-    ### END CODE HERE ###
-    
+        
     return kp, des
 
 
@@ -214,11 +186,6 @@ visualize_features(image, kp)
 
 
 # ### 1.2 - Extracting Features from Each Image in the Dataset
-# 
-# **Task**: Implement feature extraction for each image in the dataset with the function you wrote in the above section. 
-# 
-# **Note**: If you do not remember how to pass functions as arguments, make sure to brush up on this topic. This [
-# Passing Functions as Arguments](https://www.coursera.org/lecture/program-code/passing-functions-as-arguments-hnmqD) might be helpful.
 
 # In[14]:
 
@@ -246,14 +213,9 @@ def extract_features_dataset(images, extract_features_function):
         des_list.append(des)
     
 
-    
-    ### START CODE HERE ###
-
     #print(kp)
     #print(kp_list)
-    
-    ### END CODE HERE ###
-    
+        
     return kp_list, des_list
 
 
@@ -273,15 +235,8 @@ print("Length of images array: {0}".format(len(images)))
 
 # ## 2 - Feature Matching
 # 
-# Next step after extracting the features in each image is matching the features from the subsequent frames. This is what is needed to be done in this section.
-# 
-# ### 2.1 - Matching Features from a Pair of Subsequent Frames
-# 
-# **Task**: Implement feature matching for a pair of images. You can use any feature matching algorithm of your choice covered in the lectures, Brute Force Matching or FLANN based Matching for example.
-# 
-# ***Optional 1***: Implement match filtering by thresholding the distance between the best matches. This might be useful for improving your overall trajectory estimation results. Recall that you have an option of specifying the number best matches to be returned by the matcher.
-# 
-# We have provided a visualization of the found matches. Do all the matches look legitimate to you? Do you think match filtering can improve the situation?
+# After extracting the features in each image is matching the features from the subsequent frames.
+
 
 # In[36]:
 
@@ -297,7 +252,6 @@ def match_features(des1, des2):
     Returns:
     match -- list of matched features from two images. Each match[i] is k or less matches for the same query descriptor
     """
-    ### START CODE HERE ###
 
     '''
     #Brute Force Matching
@@ -318,9 +272,6 @@ def match_features(des1, des2):
 
     matches = flann.knnMatch(np.asarray(des1,np.float32),np.asarray(des2,np.float32), 2)
     
-    
-    ### END CODE HERE ###
-
     return matches
 
 
@@ -333,8 +284,6 @@ des2 = des_list[i+1]
 
 match = match_features(des1, des2)
 print("Number of features matched in frames {0} and {1}: {2}".format(i, i+1, len(match)))
-
-# Remember that a matcher finds the best matches for EACH descriptor from a query set
 
 
 # In[49]:
@@ -354,7 +303,6 @@ def filter_matches_distance(match, dist_threshold):
     """
     filtered_match = []
     
-    ### START CODE HERE ###
     """
     for i,(m,n) in enumerate(match):
         if m.distance < dist_threshold*n.distance:
@@ -365,8 +313,6 @@ def filter_matches_distance(match, dist_threshold):
             filtered_match.append(m)
     
     
-    ### END CODE HERE ###
-
     return filtered_match
 
 
@@ -438,10 +384,7 @@ print("Number of features matched in frames {0} and {1}: {2}".format(i, i+1, len
 
 
 # ### 2.2 - Matching Features in Each Subsequent Image Pair in the Dataset
-# 
-# **Task**: Implement feature matching for each subsequent image pair in the dataset with the function you wrote in the above section.
-# 
-# ***Optional***: Implement match filtering by thresholding the distance for each subsequent image pair in the dataset with the function you wrote in the above section.
+
 
 # In[53]:
 
@@ -460,15 +403,10 @@ def match_features_dataset(images, des_list, match_features):
                
     """
     matches = []
-    
-    ### START CODE HERE ###
-    
+        
     for i in range(len(images)-1): 
         match = match_features(des_list[i], des_list[i+1])
         matches.append(match)
-
-    
-    ### END CODE HERE ###
     
     return matches
 
@@ -502,15 +440,11 @@ def filter_matches_dataset(filter_matches_distance, matches, dist_threshold):
                
     """
     filtered_matches = []
-    
-    ### START CODE HERE ###
-    
+        
     for m in matches:
         match = filter_matches_distance(m, dist_threshold)
         filtered_matches.append(match)
-    
-    ### END CODE HERE ###
-    
+        
     return filtered_matches
 
 
@@ -534,20 +468,9 @@ if len(filtered_matches) > 0:
 
 
 # ## 3 - Trajectory Estimation
-# 
-# At this point you have everything to perform visual odometry for the autonomous vehicle. In this section you will incrementally estimate the pose of the vehicle by examining the changes that motion induces on the images of its onboard camera.
-# 
 # ### 3.1 - Estimating Camera Motion between a Pair of Images
 # 
-# **Task**: Implement camera motion estimation from a pair of images. You can use the motion estimation algorithm covered in the lecture materials, namely Perspective-n-Point (PnP), as well as Essential Matrix Decomposition.
-# 
-# - If you decide to use PnP, you will need depth maps of frame and they are provided with the dataset handler. Check out Section 0 of this assignment to recall how to access them if you need. As this method has been covered in the course, review the lecture materials if need be.
-# - If you decide to use Essential Matrix Decomposition, more information about this method can be found in [Wikipedia: Determining R and t from E](https://en.wikipedia.org/wiki/Essential_matrix).
-# 
-# More information on both approaches implementation can be found in [OpenCV: Camera Calibration and 3D Reconstruction](https://docs.opencv.org/3.4.3/d9/d0c/group__calib3d.html). Specifically, you might be interested in _Detailed Description_ section of [OpenCV: Camera Calibration and 3D Reconstruction](https://docs.opencv.org/3.4.3/d9/d0c/group__calib3d.html) as it explains the connection between the 3D world coordinate system and the 2D image coordinate system.
-# 
-# 
-# ***Optional***: Implement camera motion estimation with PnP, PnP with RANSAC and Essential Matrix Decomposition. Check out how filtering matches by distance changes estimated camera movement. Do you see the difference in various approaches?
+# Motion estimation through Perspective-n-Point (PnP), as well as Essential Matrix Decomposition.
 
 # In[57]:
 
@@ -577,10 +500,7 @@ def estimate_motion(match, kp1, kp2, k, depth1=None):
     rmat = np.eye(3)
     tvec = np.zeros((3, 1))
     image1_points = []
-    image2_points = []
-    
-    ### START CODE HERE ###
-    
+    image2_points = []    
     
     '''
     image1_points = (kp1[m.queryIdx].pt for m in match)
@@ -611,10 +531,7 @@ def estimate_motion(match, kp1, kp2, k, depth1=None):
     
     #solve_PnPRansac is supposed to give the best results
     #_, rvecs, tvecs, inliers = cv2.solvePnPRansac(objp, corners2, mtx, dist)
-    
-    
-    ### END CODE HERE ###
-    
+        
     return rmat, tvec, image1_points, image2_points
 
 
@@ -636,7 +553,7 @@ print("Estimated translation:\n {0}".format(tvec))
 
 # **Expected Output Format**:
 # 
-# Make sure that your estimated rotation matrix and translation vector are in the same format as the given initial values
+# Make sure that the estimated rotation matrix and translation vector are in the same format as the given initial values
 # 
 # ```
 # rmat = np.eye(3)
@@ -659,7 +576,7 @@ print("Estimated translation:\n {0}".format(tvec))
 # ```
 
 # **Camera Movement Visualization**:
-# You can use `visualize_camera_movement` that is provided to you. This function visualizes final image matches from an image pair connected with an arrow corresponding to direction of camera movement (when `is_show_img_after_mov = False`). The function description:
+# You can use `visualize_camera_movement. This function visualizes final image matches from an image pair connected with an arrow corresponding to direction of camera movement (when `is_show_img_after_mov = False`). The function description:
 # ```
 # Arguments:
 # image1 -- the first image in a matched image pair (RGB or grayscale)
@@ -696,10 +613,6 @@ plt.imshow(image_move)
 
 
 # ### 3.2 - Camera Trajectory Estimation
-# 
-# **Task**: Implement camera trajectory estimation with visual odometry. More specifically, implement camera motion estimation for each subsequent image pair in the dataset with the function you wrote in the above section.
-# 
-# ***Note***: Do not forget that the image pairs are not independent one to each other. i-th and (i + 1)-th image pairs have an image in common
 
 # In[61]:
 
@@ -732,9 +645,7 @@ def estimate_trajectory(estimate_motion, matches, kp_list, k, depth_maps=[]):
 
     """
     trajectory = np.zeros((3, 1))
-    
-    ### START CODE HERE ###
-    
+        
     trajectory = [np.array([0, 0, 0])]
     
     #T_k = [[R_(k,k-1) t_(k,k-1)] [0 1]]
@@ -760,9 +671,7 @@ def estimate_trajectory(estimate_motion, matches, kp_list, k, depth_maps=[]):
         
         
     trajectory = np.array(trajectory).T   
-    
-    ### END CODE HERE ###
-    
+        
     return trajectory
 
 
@@ -835,28 +744,19 @@ depth_maps = dataset_handler.depth_maps
 trajectory = estimate_trajectory(estimate_motion, matches, kp_list, k, depth_maps=depth_maps)
 
 
-#!!! Make sure you don't modify the output in any way
-# Print Submission Info
+# Print Info
 print("Trajectory X:\n {0}".format(trajectory[0,:].reshape((1,-1))))
 print("Trajectory Y:\n {0}".format(trajectory[1,:].reshape((1,-1))))
 print("Trajectory Z:\n {0}".format(trajectory[2,:].reshape((1,-1))))
 
 
-# ### Visualize your Results
-# 
-# **Important**:
-# 
-# 1) Make sure your results visualization is appealing before submitting your results. You might want to download this project dataset and check whether the trajectory that you have estimated is consistent to the one that you see from the dataset frames. 
-# 
-# 2) Assure that your trajectory axis directions follow the ones in _Detailed Description_ section of [OpenCV: Camera Calibration and 3D Reconstruction](https://docs.opencv.org/3.4.3/d9/d0c/group__calib3d.html).
+# ### Visualize Results
 
 # In[64]:
 
 
 visualize_trajectory(trajectory)
 
-
-# Congrats on finishing this assignment! 
 
 # In[ ]:
 
